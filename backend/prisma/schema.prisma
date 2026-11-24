@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  INSTITUTION_ADMIN
+  REGISTRAR
+  VERIFIER
+}
+
+enum InstitutionStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum CertificateStatus {
+  ACTIVE
+  REVOKED
+}
+
+model Institution {
+  id        String            @id @default(uuid())
+  name      String
+  email     String            @unique
+  status    InstitutionStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  users        User[]
+  students     Student[]
+  certificates Certificate[]
+}
+
+model User {
+  id            String   @id @default(uuid())
+  fullName      String
+  email         String   @unique
+  passwordHash  String
+  role          UserRole
+  institutionId String?
+  createdAt     DateTime @default(now())
+
+  institution Institution? @relation(fields: [institutionId], references: [id])
+}
+
+model Student {
+  id            String   @id @default(uuid())
+  studentNumber String
+  fullName      String
+  email         String?
+  institutionId String
+  createdAt     DateTime @default(now())
+
+  institution  Institution   @relation(fields: [institutionId], references: [id])
+  certificates Certificate[]
+
+  @@unique([studentNumber, institutionId])
+}
+
+model Certificate {
+  id                String            @id @default(uuid())
+  certificateNumber String
+  title             String
+  issueDate         DateTime
+  status            CertificateStatus @default(ACTIVE)
+  studentId         String
+  institutionId     String
+  createdAt         DateTime          @default(now())
+
+  student     Student     @relation(fields: [studentId], references: [id])
+  institution Institution @relation(fields: [institutionId], references: [id])
+
+  @@unique([certificateNumber, institutionId])
+}
+
+model VerificationLog {
+  id            String   @id @default(uuid())
+  certificateId String?
+  searchedValue String
+  result        String
+  verifiedAt    DateTime @default(now())
+  verifierIp    String?
+}

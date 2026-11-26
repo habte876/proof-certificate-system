@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -7,6 +8,7 @@ datasource db {
   provider = "postgresql"
 }
 
+// User roles in the system
 enum UserRole {
   SUPER_ADMIN
   INSTITUTION_ADMIN
@@ -14,6 +16,7 @@ enum UserRole {
   VERIFIER
 }
 
+// Institution application and account statuses
 enum InstitutionStatus {
   PENDING
   ACTIVE
@@ -21,24 +24,34 @@ enum InstitutionStatus {
   SUSPENDED
 }
 
+// Certificate statuses
 enum CertificateStatus {
   ACTIVE
   REVOKED
 }
 
+// Institution information and registration details
 model Institution {
-  id        String            @id @default(uuid())
-  name      String
-  email     String            @unique
-  status    InstitutionStatus @default(PENDING)
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id                 String            @id @default(uuid())
+  name               String
+  registrationNumber String            @unique
+  email              String            @unique
+  phone              String
+  address            String
+  website            String?
+  contactPerson      String
+  rejectionReason    String?
+  reviewedAt         DateTime?
+  status             InstitutionStatus @default(PENDING)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   users        User[]
   students     Student[]
   certificates Certificate[]
 }
 
+// System users and their roles
 model User {
   id            String   @id @default(uuid())
   fullName      String
@@ -51,6 +64,7 @@ model User {
   institution Institution? @relation(fields: [institutionId], references: [id])
 }
 
+// Students registered by institutions
 model Student {
   id            String   @id @default(uuid())
   studentNumber String
@@ -65,6 +79,7 @@ model Student {
   @@unique([studentNumber, institutionId])
 }
 
+// Certificates issued to students
 model Certificate {
   id                String            @id @default(uuid())
   certificateNumber String
@@ -81,6 +96,7 @@ model Certificate {
   @@unique([certificateNumber, institutionId])
 }
 
+// Records certificate verification attempts
 model VerificationLog {
   id            String   @id @default(uuid())
   certificateId String?

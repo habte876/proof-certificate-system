@@ -4,6 +4,8 @@ import cors from "cors";
 import "dotenv/config";
 import prisma from "./config/database.js";
 import institutionRoutes from "./routes/institutionRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 const app = express();
 
@@ -12,6 +14,10 @@ app.use(cors());
 app.use(express.json());
 // Institution routes
 app.use("/api/institutions", institutionRoutes);
+// Authentication routes
+app.use("/api/auth", authRoutes);
+// Admin routes
+app.use("/api/admin", adminRoutes);
 // Test route
 app.get("/", (req, res) => {
   res.json({
